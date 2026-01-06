@@ -1,6 +1,6 @@
 from transformers import AutoTokenizer
 
-model_name = "Qwen/Qwen3-235B-A22B-Thinking-2507-FP8"
+model_name = "meta-llama/Meta-Llama-3-8B"
 
 # load the tokenizer and the model
 tokenizer = AutoTokenizer.from_pretrained(model_name)
