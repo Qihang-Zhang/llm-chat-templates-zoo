@@ -7,19 +7,21 @@ def tokenize_messages(messages, tokenizer):
     )
     return ids
 
-def recover_tokens(ids, tokenizer): 
+
+def recover_tokens(ids, tokenizer):
     tokens = []
     for idx in ids:
         token = tokenizer.decode([idx])
         tokens.append(token)
     return tokens
 
+
 def recover_text(ids, tokenizer):
     text = tokenizer.decode(
-        ids,
-        skip_special_tokens=False,
-        clean_up_tokenization_spaces=False)
+        ids, skip_special_tokens=False, clean_up_tokenization_spaces=False
+    )
     return text
+
 
 def show_text(ids, tokenizer):
     text_tokens = recover_tokens(ids, tokenizer)
@@ -27,5 +29,7 @@ def show_text(ids, tokenizer):
     if text == text_tokens:
         pass
     else:
-        print("----Mismatch between decoded text and reconstructed text from tokens----")
+        print(
+            "----Mismatch between decoded text and reconstructed text from tokens----"
+        )
         print(text_tokens)
