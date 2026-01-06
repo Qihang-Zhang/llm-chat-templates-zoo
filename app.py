@@ -4,6 +4,16 @@ from typing import List, Mapping
 
 import streamlit as st
 from transformers import AutoTokenizer
+try:  # pragma: no cover - optional for environments without transformers installed yet
+    from transformers.tokenization_utils_base import TokenizerError
+except ImportError:  # pragma: no cover
+    class TokenizerError(Exception):
+        pass
+try:  # pragma: no cover
+    from transformers.utils.hub import HFValidationError
+except ImportError:  # pragma: no cover
+    class HFValidationError(Exception):
+        pass
 
 from utils import inspect_chat
 
@@ -11,7 +21,10 @@ from utils import inspect_chat
 DEFAULT_MODEL = "meta-llama/Meta-Llama-3-8B-Instruct"
 DEFAULT_MESSAGES: List[Mapping[str, str]] = [
     {"role": "system", "content": "You are a helpful assistant."},
-    {"role": "user", "content": "Give me a short introduction to large language model."},
+    {
+        "role": "user",
+        "content": "Give me a short introduction to large language models.",
+    },
     {
         "role": "assistant",
         "content": "Large language models (LLMs) are advanced AI systems designed to understand and generate human-like text based on vast amounts of data. They are used in various applications, including chatbots, content creation, and language translation.",
@@ -120,11 +133,12 @@ def render_tokens_table(tokens: List[Mapping]):
             classes.append("eos")
         class_attr = f" class=\"{' '.join(classes)}\"" if classes else ""
         text_repr = html.escape(repr(token.get("text", "")))
+        chip_class = " ".join(filter(None, ["token-chip"] + classes))
         rows.append(
             f"<tr{class_attr}>"
             f"<td>{token.get('idx')}</td>"
             f"<td>{token.get('id')}</td>"
-            f"<td><span class='token-chip {(' '.join(classes))}'>{text_repr}</span></td>"
+            f"<td><span class='{chip_class}'>{text_repr}</span></td>"
             f"</tr>"
         )
     table = f"<table class='token-table'>{header}{''.join(rows)}</table>"
@@ -141,7 +155,9 @@ def main():
         st.header("Model Settings")
         model_name = st.text_input("Model name", value=DEFAULT_MODEL)
         add_generation_prompt = st.checkbox("add_generation_prompt", value=True)
-        st.caption("add_special_tokens is fixed to False for inspection.")
+        st.caption(
+            "add_special_tokens is fixed to False to avoid inserting extra tokens during inspection."
+        )
         trust_remote_code = st.checkbox("trust_remote_code", value=False)
         use_fast = st.checkbox("use_fast", value=True)
         st.markdown("---")
@@ -158,9 +174,15 @@ def main():
 
     try:
         messages = parse_messages(messages_text)
+    except (json.JSONDecodeError, ValueError) as exc:
+        st.error(f"Invalid messages input: {exc}")
+        return
+
+    try:
         tokenizer = AutoTokenizer.from_pretrained(
             model_name, trust_remote_code=trust_remote_code, use_fast=use_fast
         )
+        # Keep add_special_tokens disabled to inspect the raw chat template output.
         ids = tokenizer.apply_chat_template(
             messages,
             tokenize=True,
@@ -168,7 +190,14 @@ def main():
             add_special_tokens=False,
         )
         chat_info = inspect_chat(ids, tokenizer)
-    except Exception as exc:  # noqa: BLE001
+    except (
+        ValueError,
+        OSError,
+        RuntimeError,
+        ConnectionError,
+        TokenizerError,
+        HFValidationError,
+    ) as exc:
         st.error(f"Failed to inspect chat template: {exc}")
         return
 

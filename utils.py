@@ -26,14 +26,20 @@ def recover_text(ids, tokenizer):
 def inspect_chat(ids, tokenizer):
     tokens = []
     decoded_text = recover_text(ids, tokenizer)
-    reconstructed_tokens = []
     bos_token = getattr(tokenizer, "bos_token", None)
     eos_token = getattr(tokenizer, "eos_token", None)
+    bos_token_id = getattr(tokenizer, "bos_token_id", None)
+    eos_token_id = getattr(tokenizer, "eos_token_id", None)
 
-    for idx, token_id in enumerate(ids):
-        token_text = tokenizer.decode([token_id])
-        is_bos = bos_token is not None and token_text == bos_token
-        is_eos = eos_token is not None and token_text == eos_token
+    decoded_tokens = tokenizer.batch_decode(
+        [[token_id] for token_id in ids],
+        skip_special_tokens=False,
+        clean_up_tokenization_spaces=False,
+    )
+
+    for idx, (token_id, token_text) in enumerate(zip(ids, decoded_tokens)):
+        is_bos = bos_token_id is not None and token_id == bos_token_id
+        is_eos = eos_token_id is not None and token_id == eos_token_id
         tokens.append(
             {
                 "id": token_id,
@@ -43,9 +49,8 @@ def inspect_chat(ids, tokenizer):
                 "idx": idx,
             }
         )
-        reconstructed_tokens.append(token_text)
 
-    reconstructed = "".join(reconstructed_tokens)
+    reconstructed = "".join(token["text"] for token in tokens)
 
     return {
         "decoded_text": decoded_text,
