@@ -4,6 +4,7 @@ def tokenize_messages(messages, tokenizer):
         tokenize=True,
         add_generation_prompt=True,
         add_special_tokens=False,
+        # trust_remote_code=True,
         # enable_thinking=True,
     )
     return ids
@@ -27,7 +28,7 @@ def inspect_chat(ids, tokenizer):
 
     bos = tokenizer.special_tokens_map.get("bos_token")
     eos = tokenizer.special_tokens_map.get("eos_token")
-    
+
     assert bos == bos_token, "Inconsistent bos token"
     assert eos == eos_token, "Inconsistent eos token"
 
