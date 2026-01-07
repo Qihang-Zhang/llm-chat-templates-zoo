@@ -8,16 +8,12 @@ from transformers import AutoTokenizer
 
 from utils import *
 
-HTML_STYLES = Path("configs/html_config.md").read_text(encoding="utf-8")
-
-
-def inject_styles():
-    st.markdown(HTML_STYLES, unsafe_allow_html=True)
-
+def inject_styles(path: str = "configs/html_config.md"):
+    html_styles = Path(path).read_text(encoding="utf-8")
+    st.markdown(html_styles, unsafe_allow_html=True)
 
 def format_messages(messages: List[Mapping[str, str]]) -> str:
     return json.dumps(messages, ensure_ascii=False, indent=2)
-
 
 def parse_messages(raw: str) -> List[Mapping[str, str]]:
     messages = json.loads(raw)
@@ -30,13 +26,11 @@ def parse_messages(raw: str) -> List[Mapping[str, str]]:
             raise ValueError("Each message needs 'role' and 'content' fields.")
     return messages  # type: ignore[return-value]
 
-
 def escape_for_repr(text: str, quote_char: str) -> str:
     escaped = text.encode("unicode_escape").decode("ascii")
     return escaped.replace(quote_char, f"\\{quote_char}")
 
-
-def build_repr_html(tokens: List[Mapping], full_text: str) -> str:
+def render_repr_html(tokens: List[Mapping], full_text: str) -> str:
     full_repr = repr(full_text)
     quote_char = full_repr[0]
     parts = [html.escape(quote_char)]
@@ -155,13 +149,13 @@ def main(
 
     st.subheader("Decoded Text (repr)")
     st.markdown(
-        build_repr_html(chat_info["tokens"], chat_info["decoded_text"]),
+        render_repr_html(chat_info["tokens"], chat_info["decoded_text"]),
         unsafe_allow_html=True,
     )
     if not chat_info.get("is_match"):
         with st.expander("Reconstructed from tokens (repr)", expanded=False):
             st.markdown(
-                build_repr_html(chat_info["tokens"], chat_info["reconstructed"]),
+                render_repr_html(chat_info["tokens"], chat_info["reconstructed"]),
                 unsafe_allow_html=True,
             )
 
