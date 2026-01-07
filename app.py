@@ -9,6 +9,7 @@ from transformers import AutoTokenizer
 from utils import *
 
 HTML_STYLES = Path("configs/html_config.md").read_text(encoding="utf-8")
+ROLE_KEYWORDS = {"system", "user", "assistant"}
 
 
 def inject_styles():
@@ -49,7 +50,7 @@ def build_repr_html(tokens: List[Mapping], full_text: str) -> str:
         
         # Check if token text is a role keyword
         token_text = str(token.get("text", ""))
-        if token_text in {"system", "user", "assistant"}:
+        if token_text in ROLE_KEYWORDS:
             classes.append(f"role-chip {token_text}")
         
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
@@ -63,7 +64,7 @@ def render_messages_preview(messages: List[Mapping[str, str]]):
     st.markdown("**Messages Preview**")
     for message in messages:
         role = message.get("role", "unknown")
-        role_class = role if role in {"system", "user", "assistant"} else "assistant"
+        role_class = role if role in ROLE_KEYWORDS else "assistant"
         content = html.escape(str(message.get("content", "")))
         st.markdown(
             f"<div class='message-row'><span class='role-chip {role_class}'>{role}</span>"
