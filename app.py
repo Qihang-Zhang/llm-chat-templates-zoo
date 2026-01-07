@@ -154,7 +154,6 @@ def main():
     with st.sidebar:
         st.header("Model Settings")
         model_name = st.text_input("Model name", value=DEFAULT_MODEL)
-        add_generation_prompt = st.checkbox("add_generation_prompt", value=True)
         st.caption(
             "add_special_tokens is fixed to False to avoid inserting extra tokens during inspection."
         )
