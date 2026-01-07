@@ -1,0 +1,6 @@
+[
+  "meta-llama/Meta-Llama-3-8B-Instruct",
+  "Qwen/Qwen2.5-7B-Instruct",
+  "THUDM/glm-4-9b-chat",
+  "mistralai/Mistral-7B-Instruct-v0.3"
+]
