@@ -13,6 +13,7 @@
     --table-border: #e2e8f0;
     --bos-row-bg: #fff2d3;
     --eos-row-bg: #ffe4df;
+    --role-row-bg: #f9f5f7;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,6 +31,7 @@
         --table-border: #3b4254;
         --bos-row-bg: #382d12;
         --eos-row-bg: #351a18;
+        --role-row-bg: #2c1e24;
     }
 }
 
@@ -49,9 +51,8 @@
     padding: 2px 8px;
     border-radius: 999px;
     font-weight: 600;
-    margin-right: 8px;
+    /* margin-right: 8px; */
     font-size: 0.8rem;
-    text-transform: capitalize;
 }
 .role-chip.system { background: var(--role-system-bg); color: var(--role-system-text); }
 .role-chip.user { background: var(--role-user-bg); color: var(--role-user-text); }
@@ -66,4 +67,5 @@
 }
 .token-table tr.bos { background-color: var(--bos-row-bg); }
 .token-table tr.eos { background-color: var(--eos-row-bg); }
+.token-table tr.role { background-color: var(--role-row-bg); }
 </style>
