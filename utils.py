@@ -8,14 +8,6 @@ def tokenize_messages(messages, tokenizer):
     return ids
 
 
-def recover_tokens(ids, tokenizer):
-    tokens = []
-    for idx in ids:
-        token = tokenizer.decode([idx])
-        tokens.append(token)
-    return tokens
-
-
 def recover_text(ids, tokenizer):
     text = tokenizer.decode(
         ids, skip_special_tokens=False, clean_up_tokenization_spaces=False

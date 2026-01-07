@@ -15,7 +15,7 @@ except ImportError:  # pragma: no cover
     class HFValidationError(Exception):
         pass
 
-from utils import inspect_chat
+from utils import *
 
 
 DEFAULT_MODEL = "meta-llama/Meta-Llama-3-8B-Instruct"
@@ -179,16 +179,8 @@ def main():
         return
 
     try:
-        tokenizer = AutoTokenizer.from_pretrained(
-            model_name, trust_remote_code=trust_remote_code, use_fast=use_fast
-        )
-        # Keep add_special_tokens disabled to inspect the raw chat template output.
-        ids = tokenizer.apply_chat_template(
-            messages,
-            tokenize=True,
-            add_generation_prompt=add_generation_prompt,
-            add_special_tokens=False,
-        )
+        tokenizer = AutoTokenizer.from_pretrained(model_name)
+        ids = tokenize_messages(messages, tokenizer)
         chat_info = inspect_chat(ids, tokenizer)
     except (
         ValueError,
