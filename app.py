@@ -1,11 +1,9 @@
 import json
 from typing import List, Mapping
-
 import streamlit as st
 from transformers import AutoTokenizer
 
 from utils import *
-
 
 def main(
     model_name: str,
