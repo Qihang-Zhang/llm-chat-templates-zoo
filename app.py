@@ -158,15 +158,12 @@ def main(
         build_repr_html(chat_info["tokens"], chat_info["decoded_text"]),
         unsafe_allow_html=True,
     )
-    if chat_info.get("is_match"):
+    if not chat_info.get("is_match"):
         with st.expander("Reconstructed from tokens (repr)", expanded=False):
             st.markdown(
                 build_repr_html(chat_info["tokens"], chat_info["reconstructed"]),
                 unsafe_allow_html=True,
             )
-
-    if not chat_info.get("is_match"):
-        st.warning("Decoded text and reconstructed text from tokens do not match.")
 
     st.subheader("Tokens")
     render_tokens_table(chat_info["tokens"])
