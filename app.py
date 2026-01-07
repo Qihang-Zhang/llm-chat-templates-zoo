@@ -8,8 +8,8 @@ from transformers import AutoTokenizer
 
 from utils import *
 
-def inject_styles(path: str = "configs/html_config.md"):
-    html_styles = Path(path).read_text(encoding="utf-8")
+def inject_styles(config_path):
+    html_styles = Path(config_path).read_text(encoding="utf-8")
     st.markdown(html_styles, unsafe_allow_html=True)
 
 def format_messages(messages: List[Mapping[str, str]]) -> str:
@@ -31,10 +31,10 @@ def escape_for_repr(text: str, quote_char: str) -> str:
     return escaped.replace(quote_char, f"\\{quote_char}")
 
 
-def build_repr_html(
+def render_repr_html(
         tokens: List[Mapping], 
         full_text: str,
-        role_list: List[str] = ["system", "user", "assistant"]) -> str:
+        role_list: List[str]) -> str:
     full_repr = repr(full_text)
     quote_char = full_repr[0]
     parts = [html.escape(quote_char)]
@@ -59,7 +59,7 @@ def build_repr_html(
 
 def render_messages_preview(
         messages: List[Mapping[str, str]],
-        role_list: List[str] = ["system", "user", "assistant"]):
+        role_list: List[str]):
     st.markdown("**Messages Preview**")
     for message in messages:
         role = message.get("role", "unknown")
@@ -74,7 +74,7 @@ def render_messages_preview(
 
 def render_tokens_table(
         tokens: List[Mapping],
-        role_list: List[str] = ["system", "user", "assistant"]):
+        role_list: List[str]):
     header = "<tr><th>Idx</th><th>ID</th><th>Text</th></tr>"
     rows = []
     for token in tokens:
@@ -103,10 +103,13 @@ def render_tokens_table(
 
 def main(
         model_name: str,
-        messages: List[Mapping[str, str]]):
+        messages: List[Mapping[str, str]],
+        config_path: str,
+        role_list: List[str],
+        ):
     
     st.set_page_config(page_title="Chat Template Inspector", layout="wide")
-    inject_styles()
+    inject_styles(config_path)
     st.title("Tokenizer Chat Template Inspector")
     st.write("Visualize `tokenizer.apply_chat_template` outputs with BOS/EOS highlighting.")
 
@@ -163,22 +166,22 @@ def main(
         )
         st.code(ids, language="json")
     with messages_col:
-        render_messages_preview(messages)
+        render_messages_preview(messages, role_list)
 
     st.subheader("Decoded Text (repr)")
     st.markdown(
-        render_repr_html(chat_info["tokens"], chat_info["decoded_text"]),
+        render_repr_html(chat_info["tokens"], chat_info["decoded_text"], role_list),
         unsafe_allow_html=True,
     )
     if not chat_info.get("is_match"):
         with st.expander("Reconstructed from tokens (repr)", expanded=False):
             st.markdown(
-                render_repr_html(chat_info["tokens"], chat_info["reconstructed"]),
+                render_repr_html(chat_info["tokens"], chat_info["reconstructed"], role_list),
                 unsafe_allow_html=True,
             )
 
     st.subheader("Tokens")
-    render_tokens_table(chat_info["tokens"])
+    render_tokens_table(chat_info["tokens"], role_list)
 
 
 if __name__ == "__main__":
@@ -186,7 +189,6 @@ if __name__ == "__main__":
     CLI(
         main,
         default_config_files=[
-            "configs/default_model.yaml",
-            "configs/default_messages.yaml",
+            "configs/default.yaml",
         ],
     )

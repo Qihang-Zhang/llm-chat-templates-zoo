@@ -1,1 +1,4 @@
+model_name: meta-llama/Meta-Llama-3-8B-Instruct
+config_path: "configs/html_config.md"
+role_list: ["system", "user", "assistant"]
 messages: [{"role": "system", "content": "You are a helpful assistant."},{"role": "user", "content": "Give me a short introduction to large language model."},{"role": "assistant","content": "Large language models (LLMs) are advanced AI systems designed to understand and generate human-like text based on vast amounts of data. They are used in various applications, including chatbots, content creation, and language translation."},{"role": "user", "content": "Can you explain it in one sentence?"}]
