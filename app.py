@@ -158,8 +158,6 @@ def main():
         st.caption(
             "add_special_tokens is fixed to False to avoid inserting extra tokens during inspection."
         )
-        trust_remote_code = st.checkbox("trust_remote_code", value=False)
-        use_fast = st.checkbox("use_fast", value=True)
         st.markdown("---")
         st.header("Messages")
         messages_text = st.text_area(
