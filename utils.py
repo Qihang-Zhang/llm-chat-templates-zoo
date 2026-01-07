@@ -27,6 +27,9 @@ def inspect_chat(ids, tokenizer):
 
     bos = tokenizer.special_tokens_map.get("bos_token")
     eos = tokenizer.special_tokens_map.get("eos_token")
+    
+    assert bos == bos_token, "Inconsistent bos token"
+    assert eos == eos_token, "Inconsistent eos token"
 
     decoded_tokens = tokenizer.batch_decode(
         [[token_id] for token_id in ids],
@@ -58,8 +61,6 @@ def inspect_chat(ids, tokenizer):
         "eos_token": eos_token,
         "bos_token_id": bos_token_id,
         "eos_token_id": eos_token_id,
-        "bos": bos,
-        "eos": eos,
     }
 
 
