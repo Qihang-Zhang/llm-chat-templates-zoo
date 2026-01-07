@@ -46,8 +46,14 @@ def build_repr_html(tokens: List[Mapping], full_text: str) -> str:
             classes.append("bos")
         if token.get("is_eos"):
             classes.append("eos")
+        
+        # Check if token text is a role keyword
+        token_text = str(token.get("text", ""))
+        if token_text in {"system", "user", "assistant"}:
+            classes.append(f"role-chip {token_text}")
+        
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
-        escaped_token = escape_for_repr(str(token.get("text", "")), quote_char)
+        escaped_token = escape_for_repr(token_text, quote_char)
         parts.append(f"<span{class_attr}>{html.escape(escaped_token)}</span>")
     parts.append(html.escape(quote_char))
     return "".join(parts)
