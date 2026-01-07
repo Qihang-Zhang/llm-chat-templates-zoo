@@ -4,6 +4,7 @@ from typing import List, Mapping
 
 import streamlit as st
 from transformers import AutoTokenizer
+
 try:  # pragma: no cover - optional for environments without transformers installed yet
     from transformers.tokenization_utils_base import TokenizerError
 except ImportError:  # pragma: no cover
@@ -145,7 +146,10 @@ def render_tokens_table(tokens: List[Mapping]):
     st.markdown(table, unsafe_allow_html=True)
 
 
-def main():
+def main(
+        model_name: str = DEFAULT_MODEL,
+        messages: List[Mapping[str, str]] = DEFAULT_MESSAGES):
+    
     st.set_page_config(page_title="Chat Template Inspector", layout="wide")
     inject_styles()
     st.title("Tokenizer Chat Template Inspector")
@@ -153,7 +157,7 @@ def main():
 
     with st.sidebar:
         st.header("Model Settings")
-        model_name = st.text_input("Model name", value=DEFAULT_MODEL)
+        model_name = st.text_input("Model name", value=model_name)
         st.caption(
             "add_special_tokens is fixed to False to avoid inserting extra tokens during inspection."
         )
@@ -161,7 +165,7 @@ def main():
         st.header("Messages")
         messages_text = st.text_area(
             "Messages (JSON list)",
-            value=format_messages(DEFAULT_MESSAGES),
+            value=format_messages(messages),
             height=220,
         )
         run_button = st.button("Inspect", type="primary")
@@ -226,4 +230,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from jsonargparse import CLI
+    CLI(
+        main,
+        default_config_files=[
+            "configs/default_model.yaml",
+            "configs/default_messages.yaml",
+        ],
+    )
