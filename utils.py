@@ -8,14 +8,6 @@ def tokenize_messages(messages, tokenizer):
     return ids
 
 
-def recover_tokens(ids, tokenizer):
-    tokens = []
-    for idx in ids:
-        token = tokenizer.decode([idx])
-        tokens.append(token)
-    return tokens
-
-
 def recover_text(ids, tokenizer):
     text = tokenizer.decode(
         ids, skip_special_tokens=False, clean_up_tokenization_spaces=False
@@ -23,16 +15,51 @@ def recover_text(ids, tokenizer):
     return text
 
 
+def inspect_chat(ids, tokenizer):
+    tokens = []
+    decoded_text = recover_text(ids, tokenizer)
+    bos_token = getattr(tokenizer, "bos_token", None)
+    eos_token = getattr(tokenizer, "eos_token", None)
+    bos_token_id = getattr(tokenizer, "bos_token_id", None)
+    eos_token_id = getattr(tokenizer, "eos_token_id", None)
+
+    decoded_tokens = tokenizer.batch_decode(
+        [[token_id] for token_id in ids],
+        skip_special_tokens=False,
+        clean_up_tokenization_spaces=False,
+    )
+
+    for idx, (token_id, token_text) in enumerate(zip(ids, decoded_tokens)):
+        is_bos = bos_token_id is not None and token_id == bos_token_id
+        is_eos = eos_token_id is not None and token_id == eos_token_id
+        tokens.append(
+            {
+                "id": token_id,
+                "text": token_text,
+                "is_bos": is_bos,
+                "is_eos": is_eos,
+                "idx": idx,
+            }
+        )
+
+    reconstructed = "".join(token["text"] for token in tokens)
+
+    return {
+        "decoded_text": decoded_text,
+        "reconstructed": reconstructed,
+        "is_match": decoded_text == reconstructed,
+        "tokens": tokens,
+        "bos_token": bos_token,
+        "eos_token": eos_token,
+    }
+
+
 def show_text(ids, tokenizer):
-    text_tokens = "".join(recover_tokens(ids, tokenizer))
-    text = recover_text(ids, tokenizer)
+    result = inspect_chat(ids, tokenizer)
     print("----Decoded Text----")
-    print(repr(text))
-    if text == text_tokens:
-        pass
-    else:
+    print(repr(result["decoded_text"]))
+    if not result["is_match"]:
         print(
             "----Mismatch between decoded text and reconstructed text from tokens----"
         )
-        print(repr(text_tokens))
-
+        print(repr(result["reconstructed"]))
