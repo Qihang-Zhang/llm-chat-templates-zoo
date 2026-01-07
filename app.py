@@ -5,6 +5,7 @@ from typing import List, Mapping
 
 import streamlit as st
 from transformers import AutoTokenizer
+
 try:  # pragma: no cover - optional for environments without transformers installed yet
     from transformers.tokenization_utils_base import TokenizerError
 except ImportError:  # pragma: no cover
@@ -208,13 +209,11 @@ def main():
         st.caption(
             "add_special_tokens is fixed to False to avoid inserting extra tokens during inspection."
         )
-        trust_remote_code = st.checkbox("trust_remote_code", value=False)
-        use_fast = st.checkbox("use_fast", value=True)
         st.markdown("---")
         st.header("Messages")
         messages_text = st.text_area(
             "Messages (JSON list)",
-            value=format_messages(DEFAULT_MESSAGES),
+            value=format_messages(messages),
             height=220,
         )
         run_button = st.button("Inspect", type="primary")
@@ -289,4 +288,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from jsonargparse import CLI
+    CLI(
+        main,
+        default_config_files=[
+            "configs/default_model.yaml",
+            "configs/default_messages.yaml",
+        ],
+    )
