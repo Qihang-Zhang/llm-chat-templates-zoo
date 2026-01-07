@@ -4,6 +4,7 @@ def tokenize_messages(messages, tokenizer):
         tokenize=True,
         add_generation_prompt=True,
         add_special_tokens=False,
+        # enable_thinking=True,
     )
     return ids
 
@@ -20,8 +21,12 @@ def inspect_chat(ids, tokenizer):
     decoded_text = recover_text(ids, tokenizer)
     bos_token = getattr(tokenizer, "bos_token", None)
     eos_token = getattr(tokenizer, "eos_token", None)
+
     bos_token_id = getattr(tokenizer, "bos_token_id", None)
     eos_token_id = getattr(tokenizer, "eos_token_id", None)
+
+    bos = tokenizer.special_tokens_map.get("bos_token")
+    eos = tokenizer.special_tokens_map.get("eos_token")
 
     decoded_tokens = tokenizer.batch_decode(
         [[token_id] for token_id in ids],
@@ -51,6 +56,10 @@ def inspect_chat(ids, tokenizer):
         "tokens": tokens,
         "bos_token": bos_token,
         "eos_token": eos_token,
+        "bos_token_id": bos_token_id,
+        "eos_token_id": eos_token_id,
+        "bos": bos,
+        "eos": eos,
     }
 
 

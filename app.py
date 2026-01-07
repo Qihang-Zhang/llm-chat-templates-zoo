@@ -143,7 +143,11 @@ def main(
             {
                 "model": model_name,
                 "bos_token": chat_info.get("bos_token"),
+                "bos_token_id": chat_info.get("bos_token_id"),
+                "bos": chat_info.get("bos"),
                 "eos_token": chat_info.get("eos_token"),
+                "eos_token_id": chat_info.get("eos_token_id"),
+                "eos": chat_info.get("eos"),
                 "ids_length": len(ids),
             }
         )
