@@ -9,7 +9,6 @@ from transformers import AutoTokenizer
 from utils import *
 
 HTML_STYLES = Path("configs/html_config.md").read_text(encoding="utf-8")
-ROLE_KEYWORDS = {"system", "user", "assistant"}
 
 
 def inject_styles():
@@ -37,7 +36,10 @@ def escape_for_repr(text: str, quote_char: str) -> str:
     return escaped.replace(quote_char, f"\\{quote_char}")
 
 
-def build_repr_html(tokens: List[Mapping], full_text: str) -> str:
+def build_repr_html(
+        tokens: List[Mapping], 
+        full_text: str,
+        role_list: List[str] = ["system", "user", "assistant"]) -> str:
     full_repr = repr(full_text)
     quote_char = full_repr[0]
     parts = [html.escape(quote_char)]
@@ -50,8 +52,8 @@ def build_repr_html(tokens: List[Mapping], full_text: str) -> str:
         
         # Check if token text is a role keyword
         token_text = str(token.get("text", ""))
-        if token_text in ROLE_KEYWORDS:
-            classes.append(f"role-chip {token_text}")
+        if token_text in role_list:
+            classes.append(f"token-chip {token_text}")
         
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
         escaped_token = escape_for_repr(token_text, quote_char)
@@ -60,11 +62,13 @@ def build_repr_html(tokens: List[Mapping], full_text: str) -> str:
     return "".join(parts)
 
 
-def render_messages_preview(messages: List[Mapping[str, str]]):
+def render_messages_preview(
+        messages: List[Mapping[str, str]],
+        role_list: List[str] = ["system", "user", "assistant"]):
     st.markdown("**Messages Preview**")
     for message in messages:
         role = message.get("role", "unknown")
-        role_class = role if role in ROLE_KEYWORDS else "assistant"
+        role_class = role if role in role_list else "assistant"
         content = html.escape(str(message.get("content", "")))
         st.markdown(
             f"<div class='message-row'><span class='role-chip {role_class}'>{role}</span>"
