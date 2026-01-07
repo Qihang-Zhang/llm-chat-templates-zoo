@@ -30,7 +30,11 @@ def escape_for_repr(text: str, quote_char: str) -> str:
     escaped = text.encode("unicode_escape").decode("ascii")
     return escaped.replace(quote_char, f"\\{quote_char}")
 
-def render_repr_html(tokens: List[Mapping], full_text: str) -> str:
+
+def build_repr_html(
+        tokens: List[Mapping], 
+        full_text: str,
+        role_list: List[str] = ["system", "user", "assistant"]) -> str:
     full_repr = repr(full_text)
     quote_char = full_repr[0]
     parts = [html.escape(quote_char)]
@@ -40,27 +44,37 @@ def render_repr_html(tokens: List[Mapping], full_text: str) -> str:
             classes.append("bos")
         if token.get("is_eos"):
             classes.append("eos")
+        
+        # Check if token text is a role keyword
+        token_text = str(token.get("text", ""))
+        if token_text in role_list:
+            classes.append(f"role-chip {token_text}")
+        
         class_attr = f' class="{" ".join(classes)}"' if classes else ""
-        escaped_token = escape_for_repr(str(token.get("text", "")), quote_char)
+        escaped_token = escape_for_repr(token_text, quote_char)
         parts.append(f"<span{class_attr}>{html.escape(escaped_token)}</span>")
     parts.append(html.escape(quote_char))
     return "".join(parts)
 
 
-def render_messages_preview(messages: List[Mapping[str, str]]):
+def render_messages_preview(
+        messages: List[Mapping[str, str]],
+        role_list: List[str] = ["system", "user", "assistant"]):
     st.markdown("**Messages Preview**")
     for message in messages:
         role = message.get("role", "unknown")
-        role_class = role if role in {"system", "user", "assistant"} else "assistant"
+        role_class = role if role in role_list else "assistant"
         content = html.escape(str(message.get("content", "")))
         st.markdown(
-            f"<div class='message-row'><span class='role-chip {role_class}'>{role}</span>"
+            f"<div class='message-row'><span class='role-chip {role_class}'>{role}</span> "
             f"<span class='message-content'>{content}</span></div>",
             unsafe_allow_html=True,
         )
 
 
-def render_tokens_table(tokens: List[Mapping]):
+def render_tokens_table(
+        tokens: List[Mapping],
+        role_list: List[str] = ["system", "user", "assistant"]):
     header = "<tr><th>Idx</th><th>ID</th><th>Text</th></tr>"
     rows = []
     for token in tokens:
@@ -69,6 +83,10 @@ def render_tokens_table(tokens: List[Mapping]):
             classes.append("bos")
         if token.get("is_eos"):
             classes.append("eos")
+        token_text = str(token.get("text", ""))
+        if token_text in role_list:
+            classes.append("role")
+
         class_attr = f" class=\"{' '.join(classes)}\"" if classes else ""
         text_repr = html.escape(repr(token.get("text", "")))
         chip_class = " ".join(filter(None, ["token-chip"] + classes))
