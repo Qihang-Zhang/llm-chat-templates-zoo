@@ -5,33 +5,7 @@ from typing import List, Mapping
 import streamlit as st
 from transformers import AutoTokenizer
 
-try:  # pragma: no cover - optional for environments without transformers installed yet
-    from transformers.tokenization_utils_base import TokenizerError
-except ImportError:  # pragma: no cover
-    class TokenizerError(Exception):
-        pass
-try:  # pragma: no cover
-    from transformers.utils.hub import HFValidationError
-except ImportError:  # pragma: no cover
-    class HFValidationError(Exception):
-        pass
-
 from utils import *
-
-
-DEFAULT_MODEL = "meta-llama/Meta-Llama-3-8B-Instruct"
-DEFAULT_MESSAGES: List[Mapping[str, str]] = [
-    {"role": "system", "content": "You are a helpful assistant."},
-    {
-        "role": "user",
-        "content": "Give me a short introduction to large language models.",
-    },
-    {
-        "role": "assistant",
-        "content": "Large language models (LLMs) are advanced AI systems designed to understand and generate human-like text based on vast amounts of data. They are used in various applications, including chatbots, content creation, and language translation.",
-    },
-    {"role": "user", "content": "Can you explain it in one sentence?"},
-]
 
 
 def inject_styles():
@@ -147,8 +121,8 @@ def render_tokens_table(tokens: List[Mapping]):
 
 
 def main(
-        model_name: str = DEFAULT_MODEL,
-        messages: List[Mapping[str, str]] = DEFAULT_MESSAGES):
+        model_name: str,
+        messages: List[Mapping[str, str]]):
     
     st.set_page_config(page_title="Chat Template Inspector", layout="wide")
     inject_styles()
@@ -188,8 +162,6 @@ def main(
         OSError,
         RuntimeError,
         ConnectionError,
-        TokenizerError,
-        HFValidationError,
     ) as exc:
         st.error(f"Failed to inspect chat template: {exc}")
         return
